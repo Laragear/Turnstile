@@ -38,7 +38,7 @@ class ChallengeTest extends PHPUnitTestCase
     {
         return [
             ['bad-request'],
-            ['timeout-or-duplicated'],
+            ['timeout-or-duplicate'],
         ];
     }
 
