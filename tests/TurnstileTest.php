@@ -406,6 +406,25 @@ class TurnstileTest extends TestCase
         static::assertTrue($this->turnstile()->getChallenge('test', '127.0.0.1')->successful);
     }
 
+    #[DataProvider('provideNotTestingNorDisabledEnvironments')]
+    public function test_doesnt_fake_challenge_on_empty_like_environment(string $environment): void
+    {
+        $this->app->make('config')->set('turnstile.env', $environment);
+
+        $this->mock(HttpFactory::class, function (MockInterface $mock) {
+            $mock->expects('fake')->never();
+            $mock->expects('asJson->acceptJson->withOptions->post')
+                ->andReturn(new Response(HttpFactory::response(['success' => false])->wait()));
+        });
+
+        static::assertFalse($this->turnstile()->getChallenge('test', '127.0.0.1')->successful);
+    }
+
+    public static function provideNotTestingNorDisabledEnvironments(): array
+    {
+        return [[''], ['0']];
+    }
+
     public function test_second_faked_response_is_duplicated_error(): void
     {
         static::assertTrue($this->turnstile()->getChallenge('test', '127.0.0.1')->successful);
@@ -513,6 +532,8 @@ class TurnstileTest extends TestCase
             [SiteKey::InvisiblePassing, 'invisiblepassing'],
             [SiteKey::InvisibleBlocks, 'InvisibleBlocks'],
             [SiteKey::InvisibleBlocks, 'invisibleblocks'],
+            [SiteKey::ForceInteraction, 'ForceInteraction'],
+            [SiteKey::ForceInteraction, 'forceinteraction'],
         ];
     }
 

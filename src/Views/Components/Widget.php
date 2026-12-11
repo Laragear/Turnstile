@@ -3,9 +3,7 @@
 namespace Laragear\Turnstile\Views\Components;
 
 use Closure;
-use Illuminate\Support\Str;
 use Illuminate\View\Component;
-use Laragear\Turnstile\Enums\SiteKey;
 use Laragear\Turnstile\Turnstile;
 
 class Widget extends Component
@@ -30,17 +28,9 @@ class Widget extends Component
             return '';
         }
 
-        return function (): string {
-            $siteKey = match(Str::studly($this->siteKey)) {
-                'VisiblePassing' => SiteKey::VisiblePassing->value,
-                'VisibleBlocks' => SiteKey::VisibleBlocks->value,
-                'InvisiblePassing' => SiteKey::InvisiblePassing->value,
-                'InvisibleBlocks' => SiteKey::InvisibleBlocks->value,
-                'ForceInteraction' => SiteKey::ForceInteraction->value,
-                default => $this->turnstile->getSiteKey()
-            };
+        $this->siteKey = $this->turnstile->getSiteKey($this->siteKey ?: null);
 
-            return "<div {{ \$attributes->merge(['class' => 'cf-turnstile', 'data-sitekey' => '$siteKey']) }}></div>";
-        };
+        // The key is passed as data, never written into the template, since this string is compiled as Blade code.
+        return '<div {{ $attributes->merge([\'class\' => \'cf-turnstile\', \'data-sitekey\' => $siteKey]) }}></div>';
     }
 }
