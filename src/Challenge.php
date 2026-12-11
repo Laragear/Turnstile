@@ -56,7 +56,7 @@ readonly class Challenge
      */
     public function isBackendError(): bool
     {
-        return $this->hasError('bad-request', 'timeout-or-duplicated');
+        return $this->hasError('bad-request', 'timeout-or-duplicate');
     }
 
     /**

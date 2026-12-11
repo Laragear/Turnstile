@@ -206,7 +206,7 @@ class Turnstile
             $response->json('action', ''),
             $response->json('cdata', ''),
             $response->json('metadata', []),
-            $response->json('errors', []),
+            $response->json('error-codes', []),
             $this->date->createFromFormat(
                 static::DATETIME_FORMAT,
                 $response->json('challenge_ts', $this->date->now()->format(static::DATETIME_FORMAT))
@@ -239,7 +239,7 @@ class Turnstile
     /**
      * Fakes the challenge to be retrieved from Cloudflare Turnstile servers.
      *
-     * @param  array{success?: bool, hostname?: string, action?: string, cdata?: string, metadata?: array, errors?: array}  $response
+     * @param  array{success?: bool, hostname?: string, action?: string, cdata?: string, metadata?: array, error-codes?: array}  $response
      * @return $this
      */
     public function fake(array $response = ['success' => true]): static
@@ -364,7 +364,7 @@ class Turnstile
                             'metadata' => [],
                         ], $this->fakedResponse, [
                             'success' => false,
-                            'errors' => ['timeout-or-duplicate'],
+                            'error-codes' => ['timeout-or-duplicate'],
                             'challenge_ts' => $date,
                         ]))),
                     ),

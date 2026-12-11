@@ -183,7 +183,7 @@ class TurnstileTest extends TestCase
                 )->andReturn($this->guzzleResponse([
                     'success' => false,
                     'action' => 'test_action',
-                    'errors' => ['test_error'],
+                    'error-codes' => ['test_error'],
                     'metadata' => ['foo' => 'bar'],
                     'cdata' => 'test_cdata',
                     'hostname' => 'whois',
@@ -212,7 +212,7 @@ class TurnstileTest extends TestCase
                     ['secret' => SecretKey::Passing->value, 'response' => 'test_token'],
                 )->andReturn($this->guzzleResponse([
                     'success' => false,
-                    'errors' => ['internal-error'],
+                    'error-codes' => ['internal-error'],
                 ]));
         });
 
@@ -226,7 +226,7 @@ class TurnstileTest extends TestCase
     {
         return [
             ['bad-request'],
-            ['timeout-or-duplicated']
+            ['timeout-or-duplicate']
         ];
     }
 
@@ -243,7 +243,7 @@ class TurnstileTest extends TestCase
                     ['secret' => SecretKey::Passing->value, 'response' => 'test_token'],
                 )->andReturn($this->guzzleResponse([
                     'success' => false,
-                    'errors' => [$error],
+                    'error-codes' => [$error],
                 ]));
         });
 
@@ -350,7 +350,7 @@ class TurnstileTest extends TestCase
         $this->turnstile()->fake([
             'success' => false,
             'action' => 'test_action',
-            'errors' => ['test_error'],
+            'error-codes' => ['test_error'],
             'metadata' => ['foo' => 'bar'],
             'cdata' => 'test_cdata',
             'hostname' => 'whois',
@@ -410,10 +410,10 @@ class TurnstileTest extends TestCase
     {
         static::assertTrue($this->turnstile()->getChallenge('test', '127.0.0.1')->successful);
 
-        $challenge = $this->turnstile()->getChallenge('test', '127.0.0.1');
+        $this->expectException(InvalidChallengeException::class);
+        $this->expectExceptionMessage('The challenge is invalid: timeout-or-duplicate.');
 
-        static::assertFalse($challenge->successful);
-        static::assertSame(['timeout-or-duplicate'], $challenge->errors);
+        $this->turnstile()->getChallenge('test', '127.0.0.1');
     }
 
     public function test_returns_the_site_key(): void
