@@ -15,8 +15,6 @@ use Illuminate\Support\Facades\Facade;
  * @method static array rules()
  * @method static bool hasChallenge()
  * @method static bool missingChallenge()
- * @method static bool success()
- * @method static bool failed()
  *
  * @see \Laragear\Turnstile\Turnstile
  */

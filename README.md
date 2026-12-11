@@ -498,21 +498,6 @@ Route::post('comment', function (Request $request) {
 })->middleware(TurnstileMiddleware::action('comment:store'));
 ```
 
-#### Validating on Precognitive
-
-By default, the middleware will [skip running on Precognitive requests](https://laravel.com/docs/12.x/precognition#managing-side-effects). If you want to run it, set the `TurnstileMiddleware::onPrecognitive()` option, especially if your validation has side effects.
-
-```php
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
-use Laragear\Turnstile\Http\Middleware\TurnstileMiddleware;
-
-Route::post('comment', function (Request $request) {
-    // ...
-})->middleware(TurnstileMiddleware::onPrecognitive());
-```
-
-
 ### Validating with Rule
 
 You can use the `turnstile` rule to check if the Turnstile challenge is present and is successful in the data to validate. The easiest way is to unpack the default rule contained in the `rules()` method of the `Turnstile` facade.
@@ -579,7 +564,7 @@ $request->validate([
 
 #### Rule accepts failed challenges
 
-The rule supports not checking if the challenge is successful by setting the `accept-failed` parameter. This can be useful to retrieve the response later and programmatically continue based on the response result through the `sucess()` and `failed()` methods of the `Turnstile` facade.
+The rule supports not checking if the challenge is successful by setting the `accept-failed` parameter. This can be useful to retrieve the response later and programmatically continue based on the response result through the `successful` and `failed` properties of the stored Challenge, using the `challenge()` method of the `Turnstile` facade.
 
 ```php
 use Illuminate\Http\Request;
@@ -591,7 +576,7 @@ public function create(Request $request)
         Turnstile::key() => 'required|turnstile:accept-failed'
     ]);
         
-    if (Turnstile::success()) {
+    if (Turnstile::hasChallenge() && Turnstile::challenge()->successful) {
         // ...
     }
 }
@@ -722,15 +707,16 @@ if (Turnstile::missingChallenge()) {
 return Turnstile::challenge();
 ```
 
-Alternatively, you can use both `success()` and `failed()` methods to check if the challenge is successful or has failed, respectively. Of course, these must be invoked **after the challenge have been retrieved**.
+Alternatively, you can use both the `successful` and `failed` properties of the Challenge to check if it is successful or has failed, respectively. Of course, these must be read **after the challenge have been retrieved**. There is no Challenge to read if the token was missing or Turnstile is disabled, so check `hasChallenge()` first.
 
 ```php
 use App\Models\Comment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Laragear\Turnstile\Facades\Turnstile;
+use Laragear\Turnstile\Http\Middleware\TurnstileMiddleware;
 
-Route::middleware('turnstile:accept-failed')
+Route::middleware(TurnstileMiddleware::acceptFailed())
     ->post('comment', function (Request $request) {
         $request->validate([
             'body' => 'required|string',
@@ -739,7 +725,7 @@ Route::middleware('turnstile:accept-failed')
         $comment = Comment::make($request->only('body'));
         
         // If the challenge is successful, show the comment.
-        if (Turnstile::success()) {
+        if (Turnstile::hasChallenge() && Turnstile::challenge()->successful) {
             $comment->approved_at = now();
         }
         
