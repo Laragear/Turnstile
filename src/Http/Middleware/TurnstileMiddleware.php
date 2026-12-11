@@ -55,7 +55,7 @@ class TurnstileMiddleware
         $key = $key ?: $this->turnstile->key();
 
         $shouldContinue = $this->turnstile->isDisabled()
-            || $this->bypassOnAuth(explode(',', $guards))
+            || $this->bypassOnAuth($guards === '' ? [] : explode('&', $guards))
             || $this->challengeSuccessful($request, $key, $action)
             || Str::lower($acceptFailed) === 'true';
 
