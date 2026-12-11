@@ -576,7 +576,7 @@ public function create(Request $request)
         Turnstile::key() => 'required|turnstile:accept-failed'
     ]);
         
-    if (Turnstile::challenge()->successful) {
+    if (Turnstile::hasChallenge() && Turnstile::challenge()->successful) {
         // ...
     }
 }
@@ -707,7 +707,7 @@ if (Turnstile::missingChallenge()) {
 return Turnstile::challenge();
 ```
 
-Alternatively, you can use both the `successful` and `failed` properties of the Challenge to check if it is successful or has failed, respectively. Of course, these must be read **after the challenge have been retrieved**.
+Alternatively, you can use both the `successful` and `failed` properties of the Challenge to check if it is successful or has failed, respectively. Of course, these must be read **after the challenge have been retrieved**. There is no Challenge to read if the token was missing or Turnstile is disabled, so check `hasChallenge()` first.
 
 ```php
 use App\Models\Comment;
@@ -725,7 +725,7 @@ Route::middleware(TurnstileMiddleware::acceptFailed())
         $comment = Comment::make($request->only('body'));
         
         // If the challenge is successful, show the comment.
-        if (Turnstile::challenge()->successful) {
+        if (Turnstile::hasChallenge() && Turnstile::challenge()->successful) {
             $comment->approved_at = now();
         }
         
