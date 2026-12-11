@@ -6,6 +6,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Laragear\Turnstile\Enums\SiteKey;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 
 class WidgetTest extends TestCase
 {
@@ -76,5 +77,16 @@ class WidgetTest extends TestCase
 
         $this->render('<x-turnstile::widget site-key="force-interaction"/>')
             ->assertDontSee(SiteKey::ForceInteraction->value, false);
+    }
+
+    #[TestWith(["0x4'.strtoupper('injected').'"])]
+    #[TestWith(["0x4}} {{ strtoupper('injected') }}"])]
+    public function test_does_not_execute_the_site_key_passed_to_the_widget(string $key): void
+    {
+        $this->app->make('config')->set('turnstile.test_key', $key);
+
+        $this->render('<x-turnstile::widget :site-key="config(\'turnstile.test_key\')"/>')
+            ->assertSee('data-sitekey="'.e($key).'"', false)
+            ->assertDontSee('INJECTED', false);
     }
 }

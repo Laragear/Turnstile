@@ -28,10 +28,9 @@ class Widget extends Component
             return '';
         }
 
-        return function (): string {
-            $siteKey = $this->turnstile->getSiteKey($this->siteKey ?: null);
+        $this->siteKey = $this->turnstile->getSiteKey($this->siteKey ?: null);
 
-            return "<div {{ \$attributes->merge(['class' => 'cf-turnstile', 'data-sitekey' => '$siteKey']) }}></div>";
-        };
+        // The key is passed as data, never written into the template, since this string is compiled as Blade code.
+        return '<div {{ $attributes->merge([\'class\' => \'cf-turnstile\', \'data-sitekey\' => $siteKey]) }}></div>';
     }
 }
