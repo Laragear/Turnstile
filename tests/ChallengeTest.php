@@ -31,6 +31,7 @@ class ChallengeTest extends PHPUnitTestCase
             ['invalid-input-secret'],
             ['missing-input-response'],
             ['invalid-input-response'],
+            ['timeout-or-duplicate'],
         ];
     }
 
@@ -38,7 +39,6 @@ class ChallengeTest extends PHPUnitTestCase
     {
         return [
             ['bad-request'],
-            ['timeout-or-duplicate'],
         ];
     }
 

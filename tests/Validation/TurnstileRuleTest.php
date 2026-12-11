@@ -127,6 +127,20 @@ class TurnstileRuleTest extends TestCase
         static::assertFalse($validator->passes());
     }
 
+    public function test_fails_validation_instead_of_throwing_if_token_is_duplicated(): void
+    {
+        // The faked Cloudflare response answers "timeout-or-duplicate" from the second challenge onwards.
+        $this->app->make(Turnstile::class)->getChallenge('test_key', '127.0.0.1');
+
+        $validator = $this->validator(
+            [Turnstile::KEY => 'test_key'],
+            [Turnstile::KEY => 'turnstile'],
+        );
+
+        static::assertTrue($validator->fails());
+        static::assertTrue($validator->errors()->has(Turnstile::KEY));
+    }
+
     public function test_passes_validation_if_user_authenticated(): void
     {
         $this->be(new User());
