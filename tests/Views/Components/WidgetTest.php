@@ -60,4 +60,21 @@ class WidgetTest extends TestCase
         $this->render("<x-turnstile::widget site-key=\"$name\"/>")
             ->assertSee("<div class=\"cf-turnstile\" data-sitekey=\"$key\"></div>", false);
     }
+
+    public function test_uses_a_real_site_key_passed_to_the_widget(): void
+    {
+        $this->app->make('config')->set('turnstile.site_key', 'config_key');
+
+        $this->render('<x-turnstile::widget site-key="0x4AAAAAAAreal"/>')
+            ->assertSee('<div class="cf-turnstile" data-sitekey="0x4AAAAAAAreal"></div>', false);
+    }
+
+    public function test_does_not_render_testing_site_keys_in_production(): void
+    {
+        $this->app->instance('env', 'production');
+        $this->app->make('config')->set('turnstile.site_key', 'config_key');
+
+        $this->render('<x-turnstile::widget site-key="force-interaction"/>')
+            ->assertDontSee(SiteKey::ForceInteraction->value, false);
+    }
 }
