@@ -28,7 +28,8 @@ class ServiceProviderTest extends TestCase
         $hints = $this->app->make('view')->getFinder()->getHints();
 
         static::assertArrayHasKey('turnstile', $hints);
-        static::assertSame([TurnstileServiceProvider::VIEWS], $hints['turnstile']);
+        // Newer Laravel versions resolve hint paths with realpath(), so compare resolved paths.
+        static::assertSame([realpath(TurnstileServiceProvider::VIEWS)], array_map('realpath', $hints['turnstile']));
     }
 
     public function test_registers_turnstile(): void
