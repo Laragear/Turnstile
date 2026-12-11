@@ -230,9 +230,10 @@ When issuing a form, you have three alternatives to ensure the Turnstile challen
 >
 > - The Cloudflare Turnstile servers are unreachable.
 > - The request to Cloudflare Turnstile servers is malformed.
-> - The token is duplicated or had a timeout.
 > 
 > Connection problems will always throw an exception.
+>
+> A token that is duplicated or had a timeout (`timeout-or-duplicate`) is not a server-side error: it counts as a failed challenge, like any other invalid token, and the [Request](#validating-with-request), [middleware](#validating-with-middleware) and [rule](#validating-with-rule) answer with a validation error on the Turnstile input instead of a server error.
 
 ### Validating with Request
 
@@ -684,6 +685,35 @@ try {
     $challenge = $exception->getChallenge();
 }
 ```
+
+### Catching every Turnstile exception
+
+Every exception thrown by this package implements the `Laragear\Turnstile\Contracts\TurnstileException` interface, so you can catch or filter all of them using a single type.
+
+```php
+use Laragear\Turnstile\Contracts\TurnstileException;
+use Laragear\Turnstile\Facades\Turnstile;
+
+try {
+    $challenge = Turnstile::getChallenge($token);
+} catch (TurnstileException $exception) {
+    report($exception);
+}
+```
+
+For example, you can use it to ignore these exceptions in your application exception handler.
+
+```php
+use Laragear\Turnstile\Contracts\TurnstileException;
+
+->withExceptions(function (Exceptions $exceptions) {
+    $exceptions->dontReport(TurnstileException::class);
+})
+```
+
+> [!NOTE]
+>
+> The exceptions that were already thrown before keep extending the same classes (like `BindingResolutionException` or `InvalidArgumentException`), so existing `catch` blocks still work.
 
 ## Retrieving an already received Challenge
 

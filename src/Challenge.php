@@ -3,10 +3,10 @@
 namespace Laragear\Turnstile;
 
 use Carbon\CarbonInterface;
-use ErrorException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Stringable;
-use InvalidArgumentException;
+use Laragear\Turnstile\Exceptions\EmptyErrorsException;
+use Laragear\Turnstile\Exceptions\UndefinedPropertyException;
 use function in_array;
 
 /**
@@ -39,7 +39,7 @@ readonly class Challenge
     }
 
     /**
-     * Check if there is an error due to frontend manipulation (bad secret or token).
+     * Check if there is an error due to frontend manipulation (bad secret, bad token, or a duplicated or expired token).
      */
     public function isFrontendError(): bool
     {
@@ -47,16 +47,17 @@ readonly class Challenge
             'missing-input-secret',
             'invalid-input-secret',
             'missing-input-response',
-            'invalid-input-response'
+            'invalid-input-response',
+            'timeout-or-duplicate'
         );
     }
 
     /**
-     * Check if there is an error due to backend manipulation (bad request, duplicated token).
+     * Check if there is an error due to backend manipulation (bad request).
      */
     public function isBackendError(): bool
     {
-        return $this->hasError('bad-request', 'timeout-or-duplicate');
+        return $this->hasError('bad-request');
     }
 
     /**
@@ -125,7 +126,7 @@ readonly class Challenge
     public function hasError(string ...$errors): bool
     {
         if (!$errors) {
-            throw new InvalidArgumentException('The errors array must not be empty.');
+            throw new EmptyErrorsException();
         }
 
         foreach ($errors as $error) {
@@ -148,7 +149,7 @@ readonly class Challenge
     /**
      * Dynamically retrieve the object properties.
      *
-     * @throws \ErrorException
+     * @throws \Laragear\Turnstile\Exceptions\UndefinedPropertyException
      */
     public function __get(string $name): CarbonInterface|string|bool
     {
@@ -157,7 +158,7 @@ readonly class Challenge
             'failed', 'fail' => !$this->successful,
             'cdata', 'cData', 'customer_data', 'c_data' => $this->customerData,
             'solved_at' => $this->solvedAt,
-            default => throw new ErrorException('Undefined property: ' . static::class . '::$' . $name),
+            default => throw new UndefinedPropertyException(static::class, $name),
         };
     }
 }

@@ -103,6 +103,20 @@ class TurnstileMiddlewareTest extends TestCase
             ->assertRedirect('/');
     }
 
+    public function test_fails_validation_instead_of_throwing_if_token_is_duplicated(): void
+    {
+        $this->route();
+
+        $this->post('test', [Turnstile::KEY => 'test_key'])->assertOk();
+
+        // The faked Cloudflare response answers "timeout-or-duplicate" from the second challenge onwards.
+        $this->post('test', [Turnstile::KEY => 'test_key'])
+            ->assertSessionHasErrors([
+                Turnstile::KEY => 'The Cloudflare Turnstile challenge is invalid, absent, or has failed.',
+            ])
+            ->assertRedirect('/');
+    }
+
     public function test_uses_custom_key(): void
     {
         $this->route(middleware: TurnstileMiddleware::input('test_key'));

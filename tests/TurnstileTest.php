@@ -226,7 +226,6 @@ class TurnstileTest extends TestCase
     {
         return [
             ['bad-request'],
-            ['timeout-or-duplicate']
         ];
     }
 
@@ -251,6 +250,25 @@ class TurnstileTest extends TestCase
         $this->expectExceptionMessage("The challenge is invalid: $error.");
 
         $this->turnstile()->getChallenge('test_token');
+    }
+
+    public function test_duplicate_token_does_not_throw_and_fails_the_challenge(): void
+    {
+        $this->app->instance('env', 'not-production-nor-testing');
+
+        $this->mock(HttpFactory::class, function (MockInterface $mock) {
+            $mock
+                ->expects('asJson->acceptJson->withOptions->post')
+                ->andReturn($this->guzzleResponse([
+                    'success' => false,
+                    'error-codes' => ['timeout-or-duplicate'],
+                ]));
+        });
+
+        $challenge = $this->turnstile()->getChallenge('test_token');
+
+        static::assertFalse($challenge->successful);
+        static::assertTrue($challenge->isFrontendError());
     }
 
     public function test_saves_challenge_into_container(): void
@@ -429,10 +447,10 @@ class TurnstileTest extends TestCase
     {
         static::assertTrue($this->turnstile()->getChallenge('test', '127.0.0.1')->successful);
 
-        $this->expectException(InvalidChallengeException::class);
-        $this->expectExceptionMessage('The challenge is invalid: timeout-or-duplicate.');
+        $challenge = $this->turnstile()->getChallenge('test', '127.0.0.1');
 
-        $this->turnstile()->getChallenge('test', '127.0.0.1');
+        static::assertFalse($challenge->successful);
+        static::assertSame(['timeout-or-duplicate'], $challenge->errors);
     }
 
     public function test_returns_the_site_key(): void

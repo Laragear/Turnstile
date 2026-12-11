@@ -5,7 +5,6 @@ namespace Laragear\Turnstile;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response as Psr7Response;
 use Illuminate\Contracts\Config\Repository;
-use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Response;
@@ -14,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\DateFactory;
 use Laragear\Turnstile\Enums\SecretKey;
 use Laragear\Turnstile\Enums\SiteKey;
+use Laragear\Turnstile\Exceptions\ChallengeNotStoredException;
 use Laragear\Turnstile\Exceptions\InvalidChallengeException;
 use function array_filter;
 use function array_merge;
@@ -309,7 +309,7 @@ class Turnstile
     {
         return $this->hasChallenge()
             ? $this->container->make(Challenge::class)
-            : throw new BindingResolutionException('The Turnstile Challenge has not been stored in the container.');
+            : throw new ChallengeNotStoredException();
     }
 
     /**
