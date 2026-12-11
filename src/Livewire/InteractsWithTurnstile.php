@@ -54,7 +54,11 @@ trait InteractsWithTurnstile
 
         if (!$token = $this->turnstileToken()) {
             $this->handleFailedTurnstileChallenge();
+
+            return;
         }
+
+        $challenge = null;
 
         try {
             $challenge = $this->retrieveTurnstileChallenge($turnstile, $token);

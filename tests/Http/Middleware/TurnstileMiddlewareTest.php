@@ -166,6 +166,30 @@ class TurnstileMiddlewareTest extends TestCase
         $this->post('test')->assertOk()->isEmpty();
     }
 
+    public function test_bypass_middleware_on_any_of_multiple_guards(): void
+    {
+        $this->app->make('config')->set('auth.guards.api', ['driver' => 'session', 'provider' => 'users']);
+
+        $this->route(middleware: TurnstileMiddleware::auth('web', 'api'));
+
+        $this->be(new User(), 'api');
+
+        $this->post('test')->assertOk()->isEmpty();
+    }
+
+    public function test_does_not_bypass_authenticated_user_without_auth_definition(): void
+    {
+        $this->route();
+
+        $this->be(new User());
+
+        $this->post('test')
+            ->assertSessionHasErrors([
+                Turnstile::KEY => 'The Cloudflare Turnstile challenge is invalid, absent, or has failed.',
+            ])
+            ->assertRedirect('/');
+    }
+
     public function test_passes_on_same_action(): void
     {
         $this->route(middleware: TurnstileMiddleware::action('test_action'));

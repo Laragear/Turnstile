@@ -17,7 +17,6 @@ use function is_string;
  * @method static \Laragear\Turnstile\Http\Middleware\TurnstileMiddlewareDefinition input(string $name)
  * @method static \Laragear\Turnstile\Http\Middleware\TurnstileMiddlewareDefinition acceptFailed()
  * @method static \Laragear\Turnstile\Http\Middleware\TurnstileMiddlewareDefinition action(string $action)
- * @method static \Laragear\Turnstile\Http\Middleware\TurnstileMiddlewareDefinition onPrecognitive()
  */
 class TurnstileMiddleware
 {
@@ -55,7 +54,7 @@ class TurnstileMiddleware
         $key = $key ?: $this->turnstile->key();
 
         $shouldContinue = $this->turnstile->isDisabled()
-            || $this->bypassOnAuth(explode(',', $guards))
+            || $this->bypassOnAuth($guards === '' ? [] : explode('&', $guards))
             || $this->challengeSuccessful($request, $key, $action)
             || Str::lower($acceptFailed) === 'true';
 

@@ -255,23 +255,24 @@ class Turnstile
      */
     protected function shouldFake(): bool
     {
-        return $this->shouldFake || in_array($this->currentEnvironment(), ['testing', false]);
+        return $this->shouldFake || in_array($this->currentEnvironment(), ['testing', false], true);
     }
 
     /**
      * Returns the Site Key for Cloudflare Turnstile.
      */
-    public function getSiteKey(): string
+    public function getSiteKey(?string $key = null): string
     {
-        $key = $this->config->get('turnstile.site_key');
+        $key ??= $this->config->get('turnstile.site_key');
 
         if ($this->currentEnvironment() !== 'production') {
-            $key = match (strtolower($key)) {
+            $key = match (str_replace(['-', '_'], '', strtolower($key))) {
                 '' => $this->testingSiteKey->value,
                 strtolower(SiteKey::VisiblePassing->name) => SiteKey::VisiblePassing->value,
                 strtolower(SiteKey::VisibleBlocks->name) => SiteKey::VisibleBlocks->value,
                 strtolower(SiteKey::InvisiblePassing->name) => SiteKey::InvisiblePassing->value,
                 strtolower(SiteKey::InvisibleBlocks->name) => SiteKey::InvisibleBlocks->value,
+                strtolower(SiteKey::ForceInteraction->name) => SiteKey::ForceInteraction->value,
                 default => $key,
             };
         }

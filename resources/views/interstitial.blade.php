@@ -356,8 +356,8 @@
                     </div>
                     @error(\Laragear\Turnstile\Turnstile::KEY)
                     <div class="text-red-800 dark:text-red-500 text-sm pt-2">
-                        The challenge is invalid. Try again or
-                        <a href="javascript:location.reload()" class="underline">refresh the page</a>.
+                        {{ __('turnstile::interstitial.invalid') }}
+                        <a href="javascript:location.reload()" class="underline">{{ __('turnstile::interstitial.refresh') }}</a>.
                     </div>
                     @enderror
                 </form>

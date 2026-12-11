@@ -3,6 +3,8 @@
 namespace Tests\Http\Controllers;
 
 use Illuminate\Support\DateFactory;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
 use Laragear\Turnstile\Http\Controllers\InterstitialController;
 use Laragear\Turnstile\Turnstile;
 use Tests\TestCase;
@@ -22,6 +24,17 @@ class InterstitialControllerTest extends TestCase
         $this->get('turnstile/interstitial')
             ->assertOk()
             ->assertViewIs('turnstile::interstitial');
+    }
+
+    public function test_shows_translated_error_message(): void
+    {
+        $this->app->setLocale('es');
+
+        $this->withSession(['errors' => (new ViewErrorBag())->put('default', new MessageBag([Turnstile::KEY => ['x']]))])
+            ->get('turnstile/interstitial')
+            ->assertOk()
+            ->assertSee('El desafío no es válido.', false)
+            ->assertDontSee('The challenge is invalid', false);
     }
 
     public function test_shows_with_custom_view(): void

@@ -12,6 +12,7 @@ use Livewire\Livewire;
 use Livewire\LivewireServiceProvider;
 use Mockery\MockInterface;
 use RuntimeException;
+use Throwable;
 use Tests\TestCase;
 
 class InteractsWithTurnstileTest extends TestCase
@@ -123,6 +124,36 @@ class InteractsWithTurnstileTest extends TestCase
             ]);
     }
 
+    public function test_does_not_query_turnstile_without_token_if_failed_handler_does_not_throw(): void
+    {
+        $this->mock(Turnstile::class, function (MockInterface $mock) {
+            $mock->expects('isDisabled')->andReturnFalse();
+            $mock->expects('getChallenge')->never();
+        });
+
+        Livewire::test(TurnstileLenientPage::class)
+            ->fill(['numeric' => '10'])
+            ->call('save')
+            ->assertHasNoErrors();
+    }
+
+    public function test_calls_failed_handler_once_if_exception_handler_does_not_throw(): void
+    {
+        $this->mock(Turnstile::class, function (MockInterface $mock) {
+            $mock->expects('isDisabled')->andReturnFalse();
+            $mock->expects('getChallenge')->with('test-token')->andThrow(new RuntimeException('test'));
+        });
+
+        TurnstileLenientPage::$failed = 0;
+
+        Livewire::test(TurnstileLenientPage::class)
+            ->fill(['numeric' => '10', Str::camel(Turnstile::KEY) => 'test-token'])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        static::assertSame(1, TurnstileLenientPage::$failed);
+    }
+
     public function test_does_not_validates_turnstile_when_validating_single_field(): void
     {
         $this->mock(Turnstile::class, function (MockInterface $mock) {
@@ -204,5 +235,20 @@ class TurnstileTestPage extends Component
     public function render()
     {
         return '<div></div>';
+    }
+}
+
+class TurnstileLenientPage extends TurnstileTestPage
+{
+    public static int $failed = 0;
+
+    protected function handleFailedTurnstileChallenge(?Challenge $challenge = null): void
+    {
+        static::$failed++;
+    }
+
+    protected function handleTurnstileException(Throwable $exception)
+    {
+        //
     }
 }
