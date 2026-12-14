@@ -60,7 +60,7 @@ class Emulator
     /**
      * Verifies a token locally and returns a Cloudflare siteverify-shaped array.
      *
-     * @return array{success: bool, errors: list<string>}&array<string, mixed>
+     * @return array{success: bool, error-codes: list<string>}&array<string, mixed>
      */
     public function verify(string $token): array
     {
@@ -100,7 +100,7 @@ class Emulator
                 'cdata' => $payload['cdata'] ?? '',
                 'challenge_ts' => $this->date->createFromTimestamp($payload['iat'])->format(static::DATETIME_FORMAT),
                 'metadata' => ['emulated' => true],
-                'errors' => [],
+                'error-codes' => [],
             ],
         };
     }
@@ -108,10 +108,10 @@ class Emulator
     /**
      * Returns a failed siteverify-shaped result with the given error code.
      *
-     * @return array{success: false, errors: list<string>}
+     * @return array{success: false, error-codes: list<string>}
      */
     protected function failure(string $code): array
     {
-        return ['success' => false, 'errors' => [$code]];
+        return ['success' => false, 'error-codes' => [$code]];
     }
 }
