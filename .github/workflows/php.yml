@@ -115,6 +115,9 @@ jobs:
 
       - name: Install dependencies
         uses: ramsey/composer-install@v3
+        with:
+          # Pest's paratest dependency caps PHP at 8.5, but this job runs on the latest PHP.
+          composer-options: "--ignore-platform-req=php+"
 
       - name: Execute static analysis
         run: composer exec -- phpstan analyze -l 5 src/
