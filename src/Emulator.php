@@ -4,7 +4,7 @@ namespace Laragear\Turnstile;
 
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Encryption\DecryptException;
-use Illuminate\Contracts\Encryption\Encrypter;
+use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Support\DateFactory;
 use Illuminate\Support\Str;
 use Laragear\Turnstile\Enums\EmulatorOutcome;
@@ -35,7 +35,7 @@ class Emulator
      * Create a new Emulator instance.
      */
     public function __construct(
-        protected readonly Encrypter $encrypter,
+        protected readonly StringEncrypter $encrypter,
         protected readonly Cache $cache,
         protected readonly DateFactory $date,
     ) {
