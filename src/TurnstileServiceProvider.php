@@ -2,6 +2,7 @@
 
 namespace Laragear\Turnstile;
 
+use Illuminate\Contracts\Foundation\CachesRoutes;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Validation\Factory as ValidatorFactory;
 use Illuminate\Routing\Router;
@@ -47,6 +48,13 @@ class TurnstileServiceProvider extends ServiceProvider
         $router->aliasMiddleware(
             Http\Middleware\InterstitialMiddleware::ALIAS, Http\Middleware\InterstitialMiddleware::class
         );
+
+        // Only resolve Turnstile when the emulator is on, so it isn't built before tests can swap its dependencies.
+        if ($this->app->make('config')->get('turnstile.emulator.enabled')
+            && $this->app->make(Turnstile::class)->isEmulatorEnabled()
+            && ! ($this->app instanceof CachesRoutes && $this->app->routesAreCached())) {
+            Http\Controllers\EmulatorController::register();
+        }
 
         if ($this->app->runningInConsole()) {
             $this->publishes([static::CONFIG => $this->app->configPath('turnstile.php')], 'config');

@@ -1091,6 +1091,10 @@ return [
         'route' => 'turnstile.interstitial',
         'duration' => true,
     ],
+    'emulator' => [
+        'enabled' => (bool) env('TURNSTILE_EMULATOR', false),
+        'outcome' => env('TURNSTILE_EMULATOR_OUTCOME', 'pass'),
+    ],
 ];
 ``` 
 
@@ -1178,6 +1182,20 @@ This controls the [interstitial middleware](#interstitial-challenge) behavior:
 - `route`: The name of the route the middleware should point to.
 - `duration`: Default duration to reminder the challenge. The `true` value will remind the challenge forever. An integer will remind the challenge for that amount of minutes.
 
+### Emulator
+
+```php
+'emulator' => [
+    'enabled' => (bool) env('TURNSTILE_EMULATOR', false),
+    'outcome' => env('TURNSTILE_EMULATOR_OUTCOME', 'pass'),
+],
+```
+
+This controls the [Turnstile Emulator](#turnstile-emulator):
+
+- `enabled`: Enables the emulator. It throws on boot if the [environment](#environment) is `production`.
+- `outcome`: Default outcome when nothing else sets one. It can be `pass`, `interactive`, `block`, `fail` or `spent`.
+
 ## Testing
 
 On testing, or when the [environment is `testing`](#environment), the library will automatically fake successful Challenges without contacting Cloudflare Turnstile servers.
@@ -1235,6 +1253,112 @@ For the case of the [widget](#widget), you can change the site key using the `si
 ```blade
 <x-turnstile::widget site-key="force-interaction" />
 ```
+
+## Turnstile Emulator
+
+The Turnstile Emulator replaces Cloudflare's script with one served by your own application, and verifies the tokens locally. This lets your staging app run every Turnstile mode without contacting Cloudflare, and lets CI bots pass (or fail) challenges on demand.
+
+### Enabling
+
+Set the `TURNSTILE_EMULATOR` environment variable to `true`.
+
+```dotenv
+TURNSTILE_EMULATOR=true
+```
+
+Once enabled, the [script component](#script) will load the emulator from your app instead of Cloudflare. The [widget](#widget), the [Filament field](#filament-widget-field) and the [interstitial](#interstitial-challenge) page use it too, so you don't need to change your views.
+
+```html
+<script src="https://example.com/turnstile-emulator/api.js" defer async></script>
+```
+
+The emulator draws its own widget labelled "Turnstile Emulator", and mirrors the `window.turnstile` API, including implicit and explicit rendering.
+
+> [!WARNING]
+>
+> The emulator can't run on the `production` [environment](#environment), and your app will throw a `LogicException` on boot. This prevents a leaked staging `.env` from disabling your bot protection. If your staging app uses `APP_ENV=production`, set `TURNSTILE_ENV=staging`.
+
+### Outcomes
+
+The emulator can resolve a challenge in any of these outcomes. The default is `pass`.
+
+| Outcome       | Widget                                            | Verification                           |
+|---------------|---------------------------------------------------|----------------------------------------|
+| `pass`        | Solves itself.                                    | Succeeds.                              |
+| `interactive` | Shows a checkbox you must click, then solves.     | Succeeds.                              |
+| `block`       | Errors with code `600010`, and issues no token.   | Not applicable.                        |
+| `fail`        | Solves itself.                                    | Fails with `invalid-input-response`.   |
+| `spent`       | Solves itself.                                    | Fails with `timeout-or-duplicate`.     |
+
+### Controlling the outcome
+
+The outcome is chosen from these sources, in order of precedence.
+
+First, the JavaScript API of the emulator, which controls a single widget, or all of them. Widgets are selected by their id, element or selector, and default to the first one.
+
+```js
+turnstile.emulator.solve();
+turnstile.emulator.block(undefined, '600010');
+turnstile.emulator.expire();
+turnstile.emulator.state();   // 'idle', 'pending', 'interactive', 'solved', 'expired' or 'error'
+turnstile.emulator.widgets(); // [{ id, state, token }]
+```
+
+Second, the `turnstile-emulator` cookie. You can set it by visiting any page with the `turnstile-emulator` query, or in JavaScript with `outcome()`. An empty value clears it.
+
+```
+https://staging.example.com/login?turnstile-emulator=fail
+```
+
+```js
+turnstile.emulator.outcome('fail'); // Set the cookie...
+turnstile.emulator.outcome(null);   // ...or clear it.
+```
+
+Third, the [testing site keys](#testing-keys): `2x00000000000000000000AB` and `2x00000000000000000000BB` block, `3x00000000000000000000FF` forces interaction, and any key ending in `BB` is invisible.
+
+Finally, the default outcome in your configuration.
+
+```dotenv
+TURNSTILE_EMULATOR_OUTCOME=pass
+```
+
+> [!TIP]
+>
+> Each widget container exposes its state in the `data-turnstile-emulator-state` attribute, so your tests can wait for it instead of sleeping.
+
+### Backend verification
+
+When the emulator is enabled, `Turnstile::getChallenge()` verifies emulator tokens locally instead of contacting Cloudflare. These tokens are signed with your `APP_KEY`, can be used only once, and are valid for five minutes. They carry the `action`, `cdata` and hostname, and fail with the same error codes as Cloudflare.
+
+```php
+use Laragear\Turnstile\Facades\Turnstile;
+
+$challenge = Turnstile::getChallenge($token);
+
+$challenge->successful; // true
+$challenge->action;     // "login"
+```
+
+> [!IMPORTANT]
+>
+> Single use is enforced with your application cache, so you need a working cache store.
+
+An explicit `Turnstile::fake()` takes precedence over the emulator, so your existing tests keep working.
+
+### Continuous Integration
+
+Your CI bot can choose the outcome by visiting the page with the query. The cookie keeps it for the rest of the session.
+
+```js
+// Playwright
+await page.goto('https://staging.example.com/login?turnstile-emulator=pass');
+await page.waitForSelector('[data-turnstile-emulator-state="solved"]');
+```
+
+> [!NOTE]
+>
+> The emulator routes (`/turnstile-emulator/api.js` and `/turnstile-emulator/token`) are registered only when the emulator is enabled and your routes are not cached. If you use staging with route caching, enable the emulator before running `php artisan route:cache`.
 
 ## Laravel Octane compatibility
 

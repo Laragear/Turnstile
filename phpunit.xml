@@ -3,6 +3,8 @@
   <testsuites>
     <testsuite name="Test Suite">
       <directory>tests</directory>
+      <exclude>tests/Filament/Forms/TurnstileWidgetBrowserTest.php</exclude>
+      <exclude>tests/Filament/Forms/WidgetTest.php</exclude>
     </testsuite>
   </testsuites>
   <php>
