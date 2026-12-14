@@ -3,7 +3,7 @@
   "type": "module",
   "devDependencies": {
     "happy-dom": "^17.0.0",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.11"
   },
   "scripts": {
     "test": "vitest",
