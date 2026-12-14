@@ -19,6 +19,26 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Emulator
+    |--------------------------------------------------------------------------
+    |
+    | The emulator replaces Cloudflare's script and verification with a local
+    | one, so staging apps and CI bots can pass (or fail) challenges without
+    | contacting Cloudflare. It throws at boot if enabled in production, so
+    | staging apps using "production" must set TURNSTILE_ENV=staging.
+    |
+    | The "outcome" is the default result: pass, interactive, block, fail or
+    | spent. It can be overridden per request, cookie or site key.
+    |
+    */
+
+    'emulator' => [
+        'enabled' => (bool) env('TURNSTILE_EMULATOR', false),
+        'outcome' => env('TURNSTILE_EMULATOR_OUTCOME', 'pass'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Key
     |--------------------------------------------------------------------------
     |

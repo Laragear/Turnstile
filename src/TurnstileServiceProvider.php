@@ -48,6 +48,13 @@ class TurnstileServiceProvider extends ServiceProvider
             Http\Middleware\InterstitialMiddleware::ALIAS, Http\Middleware\InterstitialMiddleware::class
         );
 
+        // Only resolve Turnstile when the emulator is on, so it isn't built before tests can swap its dependencies.
+        if ($this->app->make('config')->get('turnstile.emulator.enabled')
+            && $this->app->make(Turnstile::class)->isEmulatorEnabled()
+            && ! $this->app->routesAreCached()) {
+            Http\Controllers\EmulatorController::register();
+        }
+
         if ($this->app->runningInConsole()) {
             $this->publishes([static::CONFIG => $this->app->configPath('turnstile.php')], 'config');
             $this->publishes([static::LANG => $this->app->langPath('vendor/turnstile')], 'lang');

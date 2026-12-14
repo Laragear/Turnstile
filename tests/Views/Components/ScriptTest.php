@@ -116,4 +116,17 @@ HTML,
                 false
             );
     }
+
+    public function test_uses_emulator_source_with_query_and_no_preconnect(): void
+    {
+        $this->app->make('config')->set('turnstile.env', 'staging');
+        $this->app->make('config')->set('turnstile.emulator.enabled', true);
+        $this->app->make('config')->set('cache.default', 'array');
+        \Laragear\Turnstile\Http\Controllers\EmulatorController::register();
+
+        $this->render('<x-turnstile::script :explicit="true" onload="cb" preconnect/>')
+            ->assertSee('<script src="http://localhost/turnstile-emulator/api.js?render=explicit&onload=cb"  defer async></script>', false)
+            ->assertDontSee('challenges.cloudflare.com')
+            ->assertDontSee('preconnect');
+    }
 }

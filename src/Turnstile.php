@@ -11,6 +11,7 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Http\Client\ResponseSequence;
 use Illuminate\Http\Request;
 use Illuminate\Support\DateFactory;
+use LogicException;
 use Laragear\Turnstile\Enums\SecretKey;
 use Laragear\Turnstile\Enums\SiteKey;
 use Laragear\Turnstile\Exceptions\ChallengeNotStoredException;
@@ -133,6 +134,22 @@ class Turnstile
     }
 
     /**
+     * Check if the Turnstile Emulator is enabled.
+     *
+     * @throws \LogicException When enabled while the Turnstile environment is production.
+     */
+    public function isEmulatorEnabled(): bool
+    {
+        $enabled = (bool) $this->config->get('turnstile.emulator.enabled', false);
+
+        if ($enabled && $this->currentEnvironment() === 'production') {
+            throw new LogicException('The Turnstile Emulator cannot be enabled in production.');
+        }
+
+        return $enabled;
+    }
+
+    /**
      * Returns the current environment for Turnstile.
      */
     protected function currentEnvironment(): string|false
@@ -178,7 +195,13 @@ class Turnstile
      */
     protected function getResponse(string $token, string $ip, string $idempotencyKey, array $options): Response
     {
-        if ($this->shouldFake()) {
+        if ($this->shouldFake) {
+            $this->http->fake($this->createFakeResponse());
+        } elseif ($this->isEmulatorEnabled()) {
+            return new Response(new Psr7Response(
+                200, ['Content-Type' => 'application/json'], json_encode($this->container->make(Emulator::class)->verify($token))
+            ));
+        } elseif ($this->shouldFake()) {
             $this->http->fake($this->createFakeResponse());
         }
 

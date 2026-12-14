@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\View\Component;
 use Laragear\Turnstile\Turnstile;
 use function http_build_query;
+use function route;
 
 class Script extends Component
 {
@@ -43,14 +44,16 @@ class Script extends Component
             return fn() => '';
         }
 
-        return function (): string {
-            $source = static::SOURCE . $this->query();
+        $emulated = $this->turnstile->isEmulatorEnabled();
+
+        return function () use ($emulated): string {
+            $source = ($emulated ? route('turnstile.emulator.script') : static::SOURCE) . $this->query();
 
             $script = <<<HTML
 <script src="$source" {{ \$attributes }} {{ \implode(' ', \array_filter([\$defer ? 'defer' : '', \$async ? 'async' : '' ])) }}></script>
 HTML;
 
-            if ($this->preconnect) {
+            if ($this->preconnect && ! $emulated) {
                 $script .= "\n" . <<<HTML
 <link rel="preconnect" href="https://challenges.cloudflare.com">
 HTML;

@@ -11,3 +11,7 @@
 /tests              export-ignore
 /.editorconfig      export-ignore
 /phpstan.neon       export-ignore
+/package.json       export-ignore
+/package-lock.json  export-ignore
+/vitest.config.js   export-ignore
+/node_modules       export-ignore
