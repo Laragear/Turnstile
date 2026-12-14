@@ -39,7 +39,8 @@
     "require-dev": {
         "filament/filament": "5.*",
         "livewire/livewire": "4.*",
-        "orchestra/testbench": "10.*|11.*"
+        "orchestra/testbench": "10.*|11.*",
+        "pestphp/pest-plugin-browser": "^4.3"
     },
     "autoload": {
         "psr-4": {
@@ -56,7 +57,10 @@
         "test-coverage": "vendor/bin/phpunit --coverage-html coverage"
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
     },
     "extra": {
         "laravel": {
