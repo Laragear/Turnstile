@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\DateFactory;
 use Illuminate\Support\Str;
+use Laragear\Turnstile\Turnstile;
 
 class InterstitialMiddleware
 {
@@ -27,6 +28,7 @@ class InterstitialMiddleware
         protected Redirector $redirect,
         protected Factory $auth,
         protected DateFactory $date,
+        protected Turnstile $turnstile,
     ) {
         //
     }
@@ -36,7 +38,7 @@ class InterstitialMiddleware
      */
     public function handle(Request $request, Closure $next, string $auth = ''): mixed
     {
-        if ($this->shouldSkipWhenAuthenticated($auth) || $this->shouldSkipWhenChallengeRecentlyDone($request)) {
+        if ($this->turnstile->isDisabled() || $this->shouldSkipWhenAuthenticated($auth) || $this->shouldSkipWhenChallengeRecentlyDone($request)) {
             return $next($request);
         }
 

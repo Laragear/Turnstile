@@ -12,7 +12,7 @@ description: "Takes a laragear/turnstile integration to production: real keys, e
 - [ ] `TURNSTILE_EMULATOR` is unset or `false`.
 - [ ] No testing keys or names (`Passing`, `ForceInteraction`, ...) in the env file; no `useTestingSiteKey()` or `fake()` in app code.
 - [ ] `$request->ip()` returns the visitor's IP.
-- [ ] Every protected route really verifies (Filament fields need `->rule('turnstile')`, skill `adding-turnstile-to-frontends`).
+- [ ] Every protected route really verifies (`TurnstileWidget` verifies by itself; older package versions need `->rule('turnstile')`, skill `adding-turnstile-to-frontends`).
 - [ ] CSP allows Cloudflare.
 - [ ] After deploy, one real form submit succeeds.
 
