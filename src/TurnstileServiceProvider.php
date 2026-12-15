@@ -59,7 +59,7 @@ class TurnstileServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->publishes([static::CONFIG => $this->app->configPath('turnstile.php')], 'config');
             $this->publishes([static::LANG => $this->app->langPath('vendor/turnstile')], 'lang');
-            $this->publishes([static::VIEWS => $this->app->resourcePath('vendor/turnstile')], 'views');
+            $this->publishes([static::VIEWS => $this->app->resourcePath('views/vendor/turnstile')], 'views');
         }
 
         $this->callAfterResolving(BladeCompiler::class, static function (BladeCompiler $blade): void {

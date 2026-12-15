@@ -40,7 +40,7 @@ Script attributes: `explicit` (`?render=explicit`), `onload="fn"`, `:async="fals
 Read the file that matches before writing code:
 
 - [references/livewire.md](references/livewire.md): Livewire components. The trait does not pick up the token by itself.
-- [references/filament.md](references/filament.md): Filament forms, pages and login. The field alone does not verify the token.
+- [references/filament.md](references/filament.md): Filament forms, pages and login.
 - [references/javascript.md](references/javascript.md): Inertia, Vue, React, Svelte, plain JavaScript and separate SPAs.
 
 ## Gotchas

@@ -82,7 +82,7 @@ Set `turnstile.interstitial.view` to your view. It must post to its own URL:
 </body>
 ```
 
-To edit the packaged view instead, copy it to `resources/views/vendor/turnstile/interstitial.blade.php`. The `views` publish tag writes to `resources/vendor/turnstile`, which Laravel does not read.
+To edit the packaged view instead, copy it to `resources/views/vendor/turnstile/interstitial.blade.php`. The `views` publish tag writes there; older package versions wrote to `resources/vendor/turnstile`, which Laravel does not read.
 
 ## JSON requests
 
@@ -105,7 +105,7 @@ No intended URL is saved for these, so the user lands on `/` afterwards.
 
 ## Gotchas
 
-- `TURNSTILE_ENV=false` does not disable this middleware. It still redirects, to a page with no widget and no way out. Do not apply it in that environment.
+- `TURNSTILE_ENV=false` disables this middleware. Older package versions still redirected, to a page with no widget: do not apply it there.
 - Forgetting `register()` gives a missing route error.
 - A custom `turnstile.interstitial.route` name must be set before `register()` runs.
 - Tests: skill `faking-turnstile-in-tests`.

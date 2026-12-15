@@ -16,6 +16,7 @@ use Laragear\Turnstile\Turnstile;
 use Livewire\Livewire;
 use Livewire\LivewireServiceProvider;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use Tests\TestCase;
 use function class_exists;
@@ -442,14 +443,46 @@ class TurnstileWidgetTest extends TestCase
     // getValidationRules()
     // =========================================================================
 
-    // The whole purpose of the guard is very simple: a property-sync request
-    // must receive the required rule so the Turnstile validation rule never
-    // calls the Cloudflare siteverify endpoint and the token is preserved.
-    public function test_get_validation_rules_returns_default_array_for_live_field_update(): void
+    // A property-sync request must not carry any rule, so the token is never consumed.
+    // The request is simulated after the widget is resolved, as Livewire::test() replaces it.
+    public function test_get_validation_rules_returns_no_rules_for_live_field_update(): void
     {
+        $widget = $this->resolveWidget();
+
         $this->simulateLivewireRequest(hasCalls: false);
 
-        static::assertSame(['required'], $this->resolveWidget()->getValidationRules());
+        static::assertSame([], $widget->getValidationRules());
+    }
+
+    public function test_verifies_the_token_with_the_turnstile_rule_by_default(): void
+    {
+        $widget = $this->resolveWidget();
+
+        $this->simulateLivewireRequest(hasCalls: true);
+
+        $this->app->make(Turnstile::class)->fake(['success' => false]);
+
+        $validator = $this->app->make('validator')->make(
+            [Turnstile::KEY => 'not-a-token'], [Turnstile::KEY => $widget->getValidationRules()]
+        );
+
+        static::assertTrue($validator->fails());
+        static::assertSame(['required', 'turnstile'], $widget->getValidationRules());
+    }
+
+    public static function provideChainedRules(): array
+    {
+        return [
+            'rule' => [static fn (TurnstileWidget $widget) => $widget->rule('turnstile'), ['required', 'turnstile']],
+            'parameters' => [static fn (TurnstileWidget $widget) => $widget->rule('turnstile:auth'), ['required', 'turnstile:auth']],
+            'rules string' => [static fn (TurnstileWidget $widget) => $widget->rules('turnstile|min:2'), ['required', 'turnstile', 'min:2']],
+        ];
+    }
+
+    #[DataProvider('provideChainedRules')]
+    public function test_does_not_add_the_turnstile_rule_twice(Closure $configure, array $expected): void
+    {
+        static::assertSame($expected, $this->resolveWidget($configure)->getValidationRules());
     }
 
     // A real form submission (Livewire request with calls) must pass through to parent rules.

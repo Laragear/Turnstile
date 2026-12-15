@@ -1,14 +1,15 @@
 # Filament
 
-## Add the field and the rule
+## Add the field
 
-`TurnstileWidget` renders the widget and requires a non-empty value. It does not call Cloudflare: without `->rule('turnstile')`, any string passes.
+`TurnstileWidget` renders the widget and verifies the token with the `turnstile` rule. Do not add the rule by hand, unless you need its parameters, like `->rule('turnstile:auth')`; the field then uses yours instead of the default one.
+
+Versions before this one did not verify: there, add `->rule('turnstile')`, or any string passes.
 
 ```php
 use Laragear\Turnstile\Filament\Forms\TurnstileWidget;
 
 TurnstileWidget::make()
-    ->rule('turnstile')
     ->dehydrated(false); // keeps the token out of getState()
 ```
 
@@ -51,7 +52,7 @@ class Login extends \Filament\Auth\Pages\Login
             $this->getEmailFormComponent(),
             $this->getPasswordFormComponent(),
             $this->getRememberFormComponent(),
-            TurnstileWidget::make()->rule('turnstile')->dehydrated(false),
+            TurnstileWidget::make()->dehydrated(false),
         ]);
     }
 
@@ -94,5 +95,5 @@ FilamentView::registerRenderHook(
     fn (): string => Blade::render('<x-turnstile::script explicit :async="false" :defer="false" />'),
 );
 
-TurnstileWidget::make()->withoutScript()->rule('turnstile')->dehydrated(false);
+TurnstileWidget::make()->withoutScript()->dehydrated(false);
 ```
