@@ -64,7 +64,7 @@ class ServiceProviderTest extends TestCase
     public function test_publishes_views(): void
     {
         static::assertSame(
-            [TurnstileServiceProvider::VIEWS => $this->app->resourcePath('vendor/turnstile')],
+            [TurnstileServiceProvider::VIEWS => $this->app->resourcePath('views/vendor/turnstile')],
             ServiceProvider::pathsToPublish(TurnstileServiceProvider::class, 'views')
         );
     }

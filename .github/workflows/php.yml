@@ -94,6 +94,30 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           slug: Laragear/Turnstile
 
+  javascript_tests:
+    name: 2️⃣ JavaScript tests
+    needs:
+      - byte_level
+      - syntax_errors
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Execute JavaScript tests
+        run: npm run test:run
+
   static_analysis:
     name: 3️⃣ Static Analysis
     needs:

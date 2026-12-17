@@ -7,8 +7,10 @@ use Filament\Enums\ThemeMode;
 use Filament\FilamentManager;
 use Filament\Forms\Components\Field;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Illuminate\View\ComponentAttributeBag;
 use Laragear\Turnstile\Turnstile;
+use Laragear\Turnstile\Validation\TurnstileRule;
 use function app;
 
 class TurnstileWidget extends Field
@@ -390,10 +392,25 @@ class TurnstileWidget extends Field
      * commit contains at least one method call (i.e. a real form action).
      * Both layers working together guarantee that the token reaches Cloudflare
      * exactly once - on the final, successful form submission.
+     *
+     * The `turnstile` rule is added here by default, unless the developer already
+     * set it (with or without parameters), as a second check would spend the token.
      */
     public function getValidationRules(): array
     {
-        return $this->isLiveFieldUpdate() ? [] : parent::getValidationRules();
+        if ($this->isLiveFieldUpdate()) {
+            return [];
+        }
+
+        $rules = parent::getValidationRules();
+
+        foreach ($rules as $rule) {
+            if (is_string($rule) && Str::before($rule, ':') === TurnstileRule::NAME) {
+                return $rules;
+            }
+        }
+
+        return [...$rules, TurnstileRule::NAME];
     }
 
     /**

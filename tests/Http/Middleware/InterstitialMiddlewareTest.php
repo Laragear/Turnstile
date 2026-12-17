@@ -30,6 +30,15 @@ class InterstitialMiddlewareTest extends TestCase
             ->assertSessionHas('url.intended', 'http://localhost/test/intended');
     }
 
+    public function test_doesnt_redirect_if_turnstile_is_disabled(): void
+    {
+        $this->app->make('config')->set('turnstile.env', false);
+
+        $this->router()->get('test/intended', fn() => 'ok')->middleware('web', 'turnstile.interstitial');
+
+        $this->get('test/intended')->assertOk();
+    }
+
     public function test_doesnt_redirect_if_user_authenticated_by_default_guard(): void
     {
         $this->be(new User());

@@ -265,7 +265,7 @@ Route::post('comment', function (TurnstileRequest $request) {
         'body' => 'required|string'
     ]);
     
-    if ($request->isAction('comment:store')) {
+    if ($request->isNotAction('comment-store')) {
         return back()->withErrors('Invalid action');
     }
     
@@ -496,7 +496,7 @@ use Laragear\Turnstile\Http\Middleware\TurnstileMiddleware;
 
 Route::post('comment', function (Request $request) {
     // ...
-})->middleware(TurnstileMiddleware::action('comment:store'));
+})->middleware(TurnstileMiddleware::action('comment-store'));
 ```
 
 ### Validating with Rule
@@ -605,7 +605,7 @@ Route::post('comment', function (Request $request) {
         $request->input('cf-turnstile-response'), $request->ip()
     );
     
-    if ($challenge->failed || $challenge->isNotAction('comment:store')) {
+    if ($challenge->failed || $challenge->isNotAction('comment-store')) {
         // ... throw an exception.
     }
     
@@ -750,7 +750,7 @@ Route::middleware(TurnstileMiddleware::acceptFailed())
     ->post('comment', function (Request $request) {
         $request->validate([
             'body' => 'required|string',
-        ])
+        ]);
         
         $comment = Comment::make($request->only('body'));
         
@@ -765,7 +765,7 @@ Route::middleware(TurnstileMiddleware::acceptFailed())
     });
 ```
 
-Finally, you can always inject the `Laragear\Tunrstile\Challenge` anywhere in your application. For example, in your route controller action.
+Finally, you can always inject the `Laragear\Turnstile\Challenge` anywhere in your application. For example, in your route controller action.
 
 ```php
 use Illuminate\Http\Request;
@@ -774,7 +774,7 @@ use Laragear\Turnstile\Challenge;
 
 Route::middleware('turnstile')
     ->post('comment', function (Request $request, Challenge $challenge) {
-        if ($challenge->isAction('comment:store')) {
+        if ($challenge->isAction('comment-store')) {
             // ....
         }
         
@@ -792,9 +792,9 @@ Before using it, you should register the default routes to handle to show inters
 use Illuminate\Support\Facades\Route;
 use Laragear\Turnstile\Http\Controllers\InterstitialController;
 
-Route::group(function () {
+Route::middleware('turnstile.interstitial')->group(function () {
     // ...
-})->middleware('turnstile.interstitial');
+});
 
 InterstitialController::register();
 ```
@@ -867,6 +867,17 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', 'turnstile.interstitial');
     })
     ->create();
+```
+
+The interstitial routes are in the `web` group too, so exclude them from the middleware, or the browser will loop forever.
+
+```php
+use Illuminate\Support\Facades\Route;
+use Laragear\Turnstile\Http\Controllers\InterstitialController;
+
+Route::withoutMiddleware('turnstile.interstitial')->group(function () {
+    InterstitialController::register();
+});
 ```
 
 ## Livewire Trait
@@ -976,7 +987,7 @@ protected function skipTurnstileValidation(): bool
  */
 protected function handleTurnstileChallengeStatus(Challenge $challenge): bool
 {
-    return $challenge->successful && $challenge->isAction(Str::snake(static::class));
+    return $challenge->successful && $challenge->isAction(Str::snake(class_basename($this)));
 }
 ```
 
@@ -1034,7 +1045,7 @@ The Widget includes some convenient methods based on the [Cloudflare Turnstile W
 
 > [!IMPORTANT]
 >
-> The Filament Turnstile Widget is rendered **implicitly** by default, meaning its rendering is handled internally by AlpineJS. This makes all the options to be passed as a JavaScript object. You can use **explicit** rendering, but you may have problems if Livewire or Filament are configured to run in [SPA mode](https://filamentphp.com/docs/5.x/panel-configuration#spa-mode) or [use islands](https://livewire.laravel.com/docs/4.x/islands).
+> The Filament Turnstile Widget is rendered **explicitly** by default, meaning its rendering is handled internally by AlpineJS. This makes all the options to be passed as a JavaScript object. You can use **implicit** rendering, but you may have problems if Livewire or Filament are configured to run in [SPA mode](https://filamentphp.com/docs/5.x/panel-configuration#spa-mode) or [use islands](https://livewire.laravel.com/docs/4.x/islands).
 
 ### Script injection
 
