@@ -99,6 +99,14 @@ class EmulatorTest extends TestCase
         $this->assertSame(['invalid-input-response'], Turnstile::getChallenge('not-a-token')->errors);
     }
 
+    public function test_disabled_environment_beats_emulator(): void
+    {
+        $this->app->make('config')->set('turnstile.env', false);
+
+        $this->assertFalse(Turnstile::isEmulatorEnabled());
+        $this->assertTrue(Turnstile::getChallenge('not-a-token')->success);
+    }
+
     public function test_throws_in_production(): void
     {
         $this->app->make('config')->set('turnstile.env', 'production');

@@ -20,6 +20,7 @@ TURNSTILE_EMULATOR_OUTCOME=pass
 - With a `production` Turnstile environment the app throws `LogicException` on boot. A staging app with `APP_ENV=production` sets `TURNSTILE_ENV=staging`, and only if it is truly not production.
 - It needs `APP_KEY` (tokens are encrypted) and a shared, working cache (single use). Tokens last 5 minutes.
 - Its routes `turnstile-emulator/api.js` and `turnstile-emulator/token` are registered at boot only when enabled. With route caching, enable it before `php artisan route:cache`.
+- `TURNSTILE_ENV=false` turns the emulator off too: no widget, no routes, and every challenge passes.
 
 ## Outcomes
 
