@@ -134,7 +134,7 @@ class Turnstile
     }
 
     /**
-     * Check if the Turnstile Emulator is enabled.
+     * Check if the Turnstile Emulator is enabled, which is never the case while Turnstile is disabled.
      *
      * @throws \LogicException When enabled while the Turnstile environment is production.
      */
@@ -146,7 +146,7 @@ class Turnstile
             throw new LogicException('The Turnstile Emulator cannot be enabled in production.');
         }
 
-        return $enabled;
+        return $enabled && $this->isEnabled();
     }
 
     /**

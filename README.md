@@ -1355,7 +1355,7 @@ $challenge->action;     // "login"
 >
 > Single use is enforced with your application cache, so you need a working cache store.
 
-An explicit `Turnstile::fake()` takes precedence over the emulator, so your existing tests keep working.
+An explicit `Turnstile::fake()` takes precedence over the emulator, so your existing tests keep working. Disabling Turnstile with `TURNSTILE_ENV=false` also turns the emulator off, so every challenge passes.
 
 ### Continuous Integration
 
